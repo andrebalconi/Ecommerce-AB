@@ -9,6 +9,10 @@ const sleep = () => new Promise((resolve) => setTimeout(resolve, 500)) //simule 
 axios.defaults.baseURL = process.env.REACT_APP_API_URL
 
 const responseBody = (response: AxiosResponse) => response.data
+type ApiErrorResponse = {
+  errors?: Record<string, string[]>
+  title?: string
+}
 
 axios.interceptors.request.use((config) => {
   const token = store.getState().account.user?.token
@@ -29,7 +33,7 @@ axios.interceptors.response.use(
     }
     return response
   },
-  (error: AxiosError) => {
+  (error: AxiosError<ApiErrorResponse>) => {
     const { data, status } = error.response!
     switch (status) {
       case 400:
@@ -37,10 +41,10 @@ axios.interceptors.response.use(
           const modelStateErrors: string[] = []
           for (const key in data.errors) {
             if (data.errors[key]) {
-              modelStateErrors.push(data.errors[key])
+              modelStateErrors.push(...data.errors[key])
             }
           }
-          throw modelStateErrors.flat()
+          throw modelStateErrors
         }
         toast.error(data.title)
         break

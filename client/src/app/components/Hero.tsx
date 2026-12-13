@@ -1,10 +1,11 @@
-import { Box, Typography } from '@mui/material'
+import { Box, Button, Grid, Typography } from '@mui/material'
+import { Link } from 'react-router-dom'
 
-interface Hero {
+interface HeroProps {
   Title: string
   subTitle: string
   destakTitle: string
-  imageHero: any
+  imageHero: string
   boxTitle: string
   boxSub: string
   boxText: string
@@ -18,55 +19,77 @@ export default function Hero({
   boxTitle,
   boxSub,
   boxText,
-}: Hero) {
+}: HeroProps) {
   return (
-    <Box>
-      <Typography
-        align="center"
-        variant="h3"
-        sx={{ width: { xs: '80%', sm: '90%', md: '100%' }, fontWeight: 900 }}
-      >
-        {Title} <b style={{ color: 'red' }}>{destakTitle}</b>
-      </Typography>
-      <Typography
-        align="center"
-        variant="body2"
-        sx={{ width: { xs: '80%', sm: '90%', md: '100%' }, fontWeight: 100 }}
-      >
-        {subTitle}
-      </Typography>
-      <Box
-        sx={{
-          backgroundImage: `url(${imageHero})`,
-          backgroundRepeat: 'no-repeat',
-          backgroundColor: 'black',
-          backgroundPosition: 'center',
-          backgroundSize: 'cover',
-          height: 600,
-          width: '100%',
-          display: 'flex',
-          justifyContent: 'left',
-        }}
-      >
-        <Box
-          sx={{
-            width: { xs: '60%', sm: '70%', md: '80%' },
-            padding: { xs: 3, sm: 4, md: 15 },
-          }}
-        >
-          <Box sx={{ background: 'white', opacity: '0.8' }}>
-            <Typography variant="h6" color="tomato" align="center" pt={8}>
+    <Box
+      sx={{
+        overflow: 'hidden',
+        border: 1,
+        borderColor: 'divider',
+        borderRadius: 4,
+        bgcolor: 'background.paper',
+      }}
+    >
+      <Grid container alignItems="center">
+        <Grid item xs={12} md={6}>
+          <Box sx={{ p: { xs: 3, sm: 5, lg: 7 } }}>
+            <Typography
+              variant="overline"
+              sx={{ color: 'secondary.main', fontWeight: 800, letterSpacing: 1.2 }}
+            >
               {boxTitle}
             </Typography>
-            <Typography variant="h4" align="center">
-              {boxSub}
+            <Typography
+              component="h1"
+              variant="h2"
+              sx={{
+                mt: 1,
+                fontSize: { xs: '2.5rem', sm: '3.25rem', lg: '3.75rem' },
+                lineHeight: 1.08,
+              }}
+            >
+              {Title}{' '}
+              <Box component="span" sx={{ color: 'secondary.main' }}>
+                {destakTitle}
+              </Box>
             </Typography>
-            <Typography variant="body1" align="center" pb={8}>
-              {boxText}
+            <Typography
+              variant="h6"
+              color="text.secondary"
+              sx={{ mt: 2, fontWeight: 500 }}
+            >
+              {subTitle}
             </Typography>
+            <Typography color="text.secondary" sx={{ mt: 1.5, maxWidth: 480 }}>
+              {boxText} {boxSub}
+            </Typography>
+            <Button
+              component={Link}
+              to="/catalog"
+              variant="contained"
+              color="primary"
+              size="large"
+              sx={{ mt: 3 }}
+            >
+              Shop pet products
+            </Button>
           </Box>
-        </Box>
-      </Box>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Box
+            component="img"
+            src={imageHero}
+            alt="Peg, the pug who inspired this pet store"
+            sx={{
+              display: 'block',
+              width: '100%',
+              height: { xs: 280, sm: 360, md: 440 },
+              objectFit: 'cover',
+              objectPosition: 'center',
+            }}
+          />
+        </Grid>
+      </Grid>
     </Box>
   )
 }

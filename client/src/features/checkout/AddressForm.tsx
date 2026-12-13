@@ -12,7 +12,7 @@ export default function AddressForm() {
         Shipping address
       </Typography>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={3} sx={{ width: '100%', mx: 0 }}>
         <Grid item xs={12} sm={12}>
           <AppTextInput control={control} name="fullName" label="Full Name" />
         </Grid>

@@ -1,6 +1,7 @@
-import { Box, Button, Grid, Typography } from '@mui/material'
+import { Button, Grid, Stack } from '@mui/material'
 import { BasketItem } from '../../app/models/basket'
 import { Order } from '../../app/models/order'
+import PageHeading from '../../app/components/PageHeading'
 import BasketSummary from '../basket/BasketSummary'
 import BasketTable from '../basket/BasketTable'
 
@@ -16,25 +17,25 @@ export default function OrderDetailed({ order, setSelectedOrder }: Props) {
       0,
     ) ?? 0
   return (
-    <>
-      <Box display="flex" justifyContent="space-between">
-        <Typography sx={{ p: 2 }} gutterBottom variant="h4">
-          Order# {order.id} - {order.orderStatus}
-        </Typography>
+    <Stack spacing={3}>
+      <PageHeading
+        title={`Order #${order.id}`}
+        subtitle={`Status: ${order.orderStatus}`}
+        action={
         <Button
           onClick={() => setSelectedOrder(0)}
-          sx={{ m: 2 }}
-          size="large"
-          variant="contained"
-        ></Button>
-      </Box>
+          variant="outlined"
+        >
+          Back to orders
+        </Button>
+        }
+      />
       <BasketTable items={order.orderItems as BasketItem[]} isBasket={false} />
-      <Grid container>
-        <Grid item xs={6} />
-        <Grid item xs={6}>
+      <Grid container justifyContent="flex-end">
+        <Grid item xs={12} sm={8} md={6}>
           <BasketSummary subtotal={subtotal} />
         </Grid>
       </Grid>
-    </>
+    </Stack>
   )
 }

@@ -1,12 +1,10 @@
 import Avatar from '@mui/material/Avatar'
-import CssBaseline from '@mui/material/CssBaseline'
 import TextField from '@mui/material/TextField'
 import Grid from '@mui/material/Grid'
 import Box from '@mui/material/Box'
 import PetsIcon from '@mui/icons-material/Pets'
 import Typography from '@mui/material/Typography'
 import Container from '@mui/material/Container'
-import { ThemeProvider } from '@mui/material/styles'
 import { Paper } from '@mui/material'
 import { FieldValues, useForm } from 'react-hook-form'
 import { LoadingButton } from '@mui/lab'
@@ -36,12 +34,18 @@ export default function Login() {
   }
 
   return (
-    <ThemeProvider theme={Paper}>
-      <Container component="main" maxWidth="xs">
-        <CssBaseline />
+    <Container component="main" maxWidth="sm">
+      <Paper
+        sx={{
+          maxWidth: 480,
+          mx: 'auto',
+          p: { xs: 3, sm: 5 },
+          border: 1,
+          borderColor: 'divider',
+        }}
+      >
         <Box
           sx={{
-            marginTop: 8,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -94,14 +98,14 @@ export default function Login() {
                 </Link>
               </Grid> */}
               <Grid item>
-                <Link to={`./Register`}>
+                <Link to="/register">
                   {"Don't have an account? Sign Up"}
                 </Link>
               </Grid>
             </Grid>
           </Box>
         </Box>
-      </Container>
-    </ThemeProvider>
+      </Paper>
+    </Container>
   )
 }

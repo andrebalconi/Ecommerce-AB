@@ -8,7 +8,7 @@ import {
   Typography,
 } from '@mui/material'
 import { useEffect, useState } from 'react'
-import { FieldValue, FieldValues, FormProvider, useForm } from 'react-hook-form'
+import { FieldValues, FormProvider, useForm } from 'react-hook-form'
 import AddressForm from './AddressForm'
 import PaymentForm from './PaymentForm'
 import Review from './Review'
@@ -18,6 +18,7 @@ import agent from '../../app/api/agent'
 import { useAppDispatch } from '../../app/store/configureStore'
 import { clearBasket } from '../basket/basketSlice'
 import { LoadingButton } from '@mui/lab'
+import PageHeading from '../../app/components/PageHeading'
 
 const steps = ['Shipping address', 'Review your order', 'Payment details']
 
@@ -84,14 +85,16 @@ export default function CheckoutPage() {
 
   return (
     <FormProvider {...methods}>
-      <Paper
-        variant="outlined"
-        sx={{ my: { xs: 3, md: 6 }, p: { xs: 2, md: 3 } }}
-      >
-        <Typography component="h1" variant="h4" align="center">
-          Checkout
-        </Typography>
-        <Stepper activeStep={activeStep} sx={{ pt: 3, pb: 5 }}>
+      <Box>
+        <PageHeading
+          title="Secure checkout"
+          subtitle="A few more steps and your pet's order will be on its way."
+        />
+        <Paper
+          variant="outlined"
+          sx={{ p: { xs: 2, sm: 3, md: 4 }, borderColor: 'divider' }}
+        >
+        <Stepper activeStep={activeStep} sx={{ pt: 1, pb: 5 }}>
           {steps.map((label) => (
             <Step key={label}>
               <StepLabel>{label}</StepLabel>
@@ -132,7 +135,8 @@ export default function CheckoutPage() {
             </form>
           )}
         </>
-      </Paper>
+        </Paper>
+      </Box>
     </FormProvider>
   )
 }

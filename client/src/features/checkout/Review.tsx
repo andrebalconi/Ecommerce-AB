@@ -13,9 +13,8 @@ export default function Review() {
       </Typography>
       {basket &&
       <BasketTable items={basket.items} isBasket={false} />}
-      <Grid container>
-        <Grid item xs={6} />
-        <Grid item xs={6}>
+      <Grid container justifyContent="flex-end">
+        <Grid item xs={12} sm={8} md={6}>
           <BasketSummary />
         </Grid>
       </Grid>

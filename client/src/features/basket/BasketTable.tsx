@@ -9,9 +9,11 @@ import {
   TableCell,
   TableBody,
   Box,
+  Typography,
 } from '@mui/material'
 import { BasketItem } from '../../app/models/basket'
 import { useAppSelector, useAppDispatch } from '../../app/store/configureStore'
+import { currencyFormat } from '../../app/util/util'
 import { removeBasketItemAsync, addBasketItemAsync } from './basketSlice'
 
 interface Props {
@@ -20,11 +22,14 @@ interface Props {
 }
 
 export default function BasketTable({items, isBasket = true}: Props) {
-  const { basket, status } = useAppSelector((state) => state.basket)
+  const { status } = useAppSelector((state) => state.basket)
   const dispatch = useAppDispatch()
   return (
-    <TableContainer component={Paper}>
-      <Table sx={{ minWidth: 650 }}>
+    <TableContainer
+      component={Paper}
+      sx={{ overflowX: 'auto', border: 1, borderColor: 'divider' }}
+    >
+      <Table sx={{ minWidth: { xs: 620, sm: 680 } }}>
         <TableHead>
           <TableRow>
             <TableCell>Product</TableCell>
@@ -46,13 +51,22 @@ export default function BasketTable({items, isBasket = true}: Props) {
                   <img
                     src={item.pictureUrl}
                     alt={item.name}
-                    style={{ height: 50, marginRight: 20 }}
+                    style={{
+                      width: 56,
+                      height: 56,
+                      marginRight: 16,
+                      objectFit: 'contain',
+                      borderRadius: 12,
+                      background: '#f5f6f8',
+                    }}
                   />
-                  <span>{item.name}</span>
+                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                    {item.name}
+                  </Typography>
                 </Box>
               </TableCell>
               <TableCell align="right">
-                ${(item.price / 100).toFixed(2)}
+                {currencyFormat(item.price)}
               </TableCell>
               <TableCell align="center">
               {isBasket &&
@@ -86,7 +100,7 @@ export default function BasketTable({items, isBasket = true}: Props) {
                 </LoadingButton>}
               </TableCell>
               <TableCell align="right">
-                ${((item.price / 100) * item.quantity).toFixed(2)}
+                {currencyFormat(item.price * item.quantity)}
               </TableCell>
               {isBasket &&
               <TableCell align="right">

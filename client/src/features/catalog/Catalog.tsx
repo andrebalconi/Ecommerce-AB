@@ -1,7 +1,19 @@
-import { Grid, Paper, Typography } from '@mui/material'
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Grid,
+  Paper,
+  Stack,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { useEffect } from 'react'
 import AppPagination from '../../app/components/AppPagination'
 import CheckboxButtons from '../../app/components/CheckboxButtons'
+import PageHeading from '../../app/components/PageHeading'
 import RadioButtonGroup from '../../app/components/RadioButtonGroup'
 import LoadingComponent from '../../app/layout/LoadingComponent'
 import { useAppDispatch, useAppSelector } from '../../app/store/configureStore'
@@ -32,6 +44,8 @@ export default function Catalog() {
     metaData,
   } = useAppSelector((state) => state.catalog)
   const dispatch = useAppDispatch()
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
 
   useEffect(() => {
     if (!productsLoaded) dispatch(fetchProductsAsync())
@@ -43,57 +57,84 @@ export default function Catalog() {
 
   if (!filtersLoaded) return <LoadingComponent message="Loading products..." />
 
-  return (
-    <Grid container columnSpacing={4}>
-      <Grid item xs={3} sx= {{
-          '@media (max-width:390px)': {display: 'none'}
-          }}>
-        <Paper sx={{ mb: 2 }}>
-          <ProductSearch />
-        </Paper>
-        <Paper sx={{ mb: 2, p: 2 }}>
-          <RadioButtonGroup
-            selectedValue={productParams.orderBy}
-            options={sortOptions}
-            onChange={(e) =>
-              dispatch(setProductParams({ orderBy: e.target.value }))
-            }
-          />
-        </Paper>
-        <Paper sx={{ mb: 2, p: 3 }}>
-          <CheckboxButtons
-            items={brands}
-            checked={productParams.brands!}
-            onChange={(items: string[]) =>
-              dispatch(setProductParams({ brands: items }))
-            }
-          />
-        </Paper>
-        <Paper sx={{ mb: 2, p: 3 }}>
-          <CheckboxButtons
-            items={types}
-            checked={productParams.types!}
-            onChange={(items: string[]) =>
-              dispatch(setProductParams({ types: items }))
-            }
-          />
-        </Paper>
-      </Grid>
+  const filters = (
+    <Stack spacing={2}>
+      <Paper sx={{ p: 2 }}>
+        <ProductSearch />
+      </Paper>
+      <Paper sx={{ p: 2 }}>
+        <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700 }}>
+          Sort by
+        </Typography>
+        <RadioButtonGroup
+          selectedValue={productParams.orderBy}
+          options={sortOptions}
+          onChange={(e) =>
+            dispatch(setProductParams({ orderBy: e.target.value }))
+          }
+        />
+      </Paper>
+      <Paper sx={{ p: 2 }}>
+        <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700 }}>
+          Brands
+        </Typography>
+        <CheckboxButtons
+          items={brands}
+          checked={productParams.brands!}
+          onChange={(items: string[]) =>
+            dispatch(setProductParams({ brands: items }))
+          }
+        />
+      </Paper>
+      <Paper sx={{ p: 2 }}>
+        <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700 }}>
+          Categories
+        </Typography>
+        <CheckboxButtons
+          items={types}
+          checked={productParams.types!}
+          onChange={(items: string[]) =>
+            dispatch(setProductParams({ types: items }))
+          }
+        />
+      </Paper>
+    </Stack>
+  )
 
-      <Grid item xs={9} sx={{ mb: 4 }}>
-        <ProductList products={products} />
-      </Grid>
-      <Grid item xs={3} />
-      <Grid item xs={9} sx={{ mb: 4 }}>
-        {metaData && (
-          <AppPagination
-            metaData={metaData}
-            onPageChange={(page: number) =>
-              dispatch(setPageNumber({ pageNumber: page }))
-            }
-          />
+  return (
+    <Stack spacing={3}>
+      <PageHeading
+        title="Shop all products"
+        subtitle="Find the right essentials for your pet."
+      />
+      {isMobile && (
+        <Accordion>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography sx={{ fontWeight: 700 }}>Search and filters</Typography>
+          </AccordionSummary>
+          <AccordionDetails>{filters}</AccordionDetails>
+        </Accordion>
+      )}
+      <Grid container spacing={3} sx={{ width: '100%', mx: 0 }}>
+        {!isMobile && (
+          <Grid item xs={12} md={3}>
+            {filters}
+          </Grid>
         )}
+        <Grid item xs={12} md={isMobile ? 12 : 9}>
+          <ProductList products={products} />
+          {metaData && (
+            <Paper sx={{ mt: 3, p: 2 }}>
+              <AppPagination
+                metaData={metaData}
+                onPageChange={(page: number) =>
+                  dispatch(setPageNumber({ pageNumber: page }))
+                }
+              />
+            </Paper>
+          )}
+        </Grid>
       </Grid>
-    </Grid>
+    </Stack>
   )
 }

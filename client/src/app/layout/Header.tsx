@@ -1,169 +1,248 @@
-import { ShoppingCart } from '@mui/icons-material'
+import {
+  Menu as MenuIcon,
+  Pets as PetsIcon,
+  Search as SearchIcon,
+  ShoppingCart,
+} from '@mui/icons-material'
 import {
   AppBar,
   Badge,
   Box,
   Button,
+  Container,
   IconButton,
-  List,
-  ListItem,
+  InputAdornment,
   Menu,
+  MenuItem,
   Switch,
   Toolbar,
+  TextField,
   Typography,
 } from '@mui/material'
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { NavLink } from 'react-router-dom'
+import { FormEvent, useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAppSelector } from '../store/configureStore'
+import { useAppDispatch } from '../store/configureStore'
 import SignedInMenu from './SignedInMenu'
-import MenuIcon from '@mui/icons-material/Menu';
+import { setProductParams } from '../../features/catalog/catalogSlice'
+import { signOut } from '../../features/account/accountSlice'
+import { clearBasket } from '../../features/basket/basketSlice'
 
 interface Props {
   darkMode: boolean
   handleThemeChange: () => void
 }
 
-const midLinks = [
-  { title: 'catalog', path: '/catalog' },
-  { title: 'about', path: '/about' },
-  { title: 'contact', path: '/contact' },
+const navLinks = [
+  { title: 'Shop', path: '/catalog' },
+  { title: 'About', path: '/about' },
+  { title: 'Contact', path: '/contact' },
 ]
-
-const rightLinks = [
-  { title: 'login', path: '/login' },
-  { title: 'register', path: '/register' },
-]
-
-const navStyles = {
-  color: 'inherit',
-  textDecoration: 'none',
-  typography: 'h6',
-  '&:hover': {
-    color: 'grey.500',
-  },
-  '&.active': {
-    color: 'text.secondary',
-  },
-}
 
 export default function Header({ darkMode, handleThemeChange }: Props) {
-
   const { basket } = useAppSelector((state) => state.basket)
   const { user } = useAppSelector((state) => state.account)
   const itemCount = basket?.items.reduce((sum, item) => sum + item.quantity, 0)
-  
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const open = Boolean(anchorEl);
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+  const [searchTerm, setSearchTerm] = useState('')
+  const open = Boolean(anchorEl)
+
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    dispatch(setProductParams({ searchTerm: searchTerm.trim() }))
+    navigate('/catalog')
+  }
 
   return (
-    <AppBar position="static" sx={{ mb: 4 }}>
-      <Toolbar
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
-        <Box
-          sx={{
-            '@media (min-width:560px)': { display: 'flex' },
-            '@media (max-width:390px)': { display: 'inLine' },
-          }}
-          alignItems="center"
+    <AppBar
+      position="sticky"
+      color="inherit"
+      sx={{
+        top: 0,
+        zIndex: (theme) => theme.zIndex.appBar,
+        borderBottom: 1,
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
+        color: 'text.primary',
+      }}
+    >
+      <Container maxWidth="xl">
+        <Toolbar
+          disableGutters
+          sx={{ minHeight: { xs: 68, md: 78 }, gap: { xs: 0.5, md: 2 } }}
         >
-          <Typography variant="h6" component={NavLink} to="/" sx={navStyles}>
-            E-commerce Peg
-          </Typography>
-          <Switch checked={darkMode} onChange={handleThemeChange} />
-        </Box>
+          <Box
+            component={NavLink}
+            to="/"
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              minWidth: 'fit-content',
+              color: 'text.primary',
+              textDecoration: 'none',
+            }}
+          >
+            <PetsIcon color="secondary" />
+            <Typography variant="h6" sx={{ fontWeight: 800 }}>
+              E-commerce Peg
+            </Typography>
+          </Box>
 
-        <List
-          sx={{
-            '@media (min-width:560px)': { display: 'flex' },
-            '@media (max-width:390px)': { display: 'none' },
-          }}
-        >
-          {midLinks.map(({ title, path }) => (
-            <ListItem component={NavLink} to={path} key={path} sx={navStyles}>
-              {title.toUpperCase()}
-            </ListItem>
-          ))}
-        </List>
-        <Box display="flex" alignItems="center">
+          <Box
+            component="form"
+            onSubmit={handleSearch}
+            sx={{ flex: 1, maxWidth: 360, mx: 'auto', display: { xs: 'none', md: 'block' } }}
+          >
+            <TextField
+              fullWidth
+              size="small"
+              placeholder="Search pet products"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              inputProps={{ 'aria-label': 'Search pet products' }}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton type="submit" edge="end" aria-label="Search">
+                      <SearchIcon />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+          </Box>
+
+          <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 1 }}>
+            {navLinks.map(({ title, path }) => (
+              <Button
+                component={NavLink}
+                to={path}
+                key={path}
+                color="inherit"
+                sx={{
+                  '&.active': { color: 'secondary.main' },
+                  '&:hover': { bgcolor: 'action.hover' },
+                }}
+              >
+                {title}
+              </Button>
+            ))}
+            {user ? (
+              <SignedInMenu />
+            ) : (
+              <>
+                <Button component={Link} to="/login" color="inherit">
+                  Sign in
+                </Button>
+                <Button component={Link} to="/register" color="inherit">
+                  Register
+                </Button>
+              </>
+            )}
+          </Box>
+
           <IconButton
             component={Link}
             to="/basket"
-            size="large"
-            sx={{ color: 'inherit' }}
+            aria-label="Open shopping basket"
+            sx={{ color: 'text.primary' }}
           >
             <Badge badgeContent={itemCount} color="secondary">
               <ShoppingCart />
             </Badge>
           </IconButton>
-          {user ? (
-            <SignedInMenu />
-          ) : (
-            <List
-              sx={{
-                '@media (min-width:560px)': { display: 'flex' },
-                '@media (max-width:390px)': { display: 'none' },
-              }}
+          <Switch
+            checked={darkMode}
+            onChange={handleThemeChange}
+            inputProps={{ 'aria-label': 'Toggle dark mode' }}
+            size="small"
+          />
+
+          <Box sx={{ display: { xs: 'block', md: 'none' } }}>
+            <IconButton
+              aria-label="Open navigation menu"
+              aria-controls={open ? 'store-navigation-menu' : undefined}
+              aria-expanded={open ? 'true' : undefined}
+              onClick={(event) => setAnchorEl(event.currentTarget)}
+              color="inherit"
             >
-              {rightLinks.map(({ title, path }) => (
-                <ListItem
-                  component={NavLink}
+              <MenuIcon />
+            </IconButton>
+            <Menu
+              id="store-navigation-menu"
+              anchorEl={anchorEl}
+              open={open}
+              onClose={() => setAnchorEl(null)}
+            >
+              {navLinks.map(({ title, path }) => (
+                <MenuItem
+                  component={Link}
                   to={path}
                   key={path}
-                  sx={navStyles}
+                  onClick={() => setAnchorEl(null)}
                 >
-                  {title.toUpperCase()}
-                </ListItem>
+                  {title}
+                </MenuItem>
               ))}
-            </List>
-          )}
-        </Box>
-
-        {/* Mobile Menu */}
-        <Box sx={{
-            '@media (min-width:560px)': { display: 'none' },
-            '@media (max-width:390px)': { display: 'flex' },
-          }}>
-          <Button
-            id="basic-button"
-            aria-controls={open ? 'basic-menu' : undefined}
-            aria-haspopup="true"
-            aria-expanded={open ? 'true' : undefined}
-            onClick={handleClick}
-            sx={{ color: 'inherit' }}
-          >
-            <MenuIcon />
-          </Button>
-          <Menu
-            id="basic-menu"
-            anchorEl={anchorEl}
-            open={open}
-            onClose={handleClose}
-            MenuListProps={{
-              'aria-labelledby': 'basic-button',
+              {user && (
+                <MenuItem component={Link} to="/orders" onClick={() => setAnchorEl(null)}>
+                  My orders
+                </MenuItem>
+              )}
+              {user ? (
+                <MenuItem
+                  onClick={() => {
+                    dispatch(signOut())
+                    dispatch(clearBasket())
+                    setAnchorEl(null)
+                  }}
+                >
+                  Sign out
+                </MenuItem>
+              ) : (
+                <MenuItem component={Link} to="/login" onClick={() => setAnchorEl(null)}>
+                  Sign in
+                </MenuItem>
+              )}
+              {!user && (
+                <MenuItem
+                  component={Link}
+                  to="/register"
+                  onClick={() => setAnchorEl(null)}
+                >
+                  Create account
+                </MenuItem>
+              )}
+            </Menu>
+          </Box>
+        </Toolbar>
+        <Box
+          component="form"
+          onSubmit={handleSearch}
+          sx={{ display: { xs: 'block', md: 'none' }, pb: 1.5 }}
+        >
+          <TextField
+            fullWidth
+            size="small"
+            placeholder="Search pet products"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            inputProps={{ 'aria-label': 'Search pet products' }}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton type="submit" edge="end" aria-label="Search">
+                    <SearchIcon />
+                  </IconButton>
+                </InputAdornment>
+              ),
             }}
-          >
-            <List>
-            {midLinks.map(({ title, path }) => (
-            <ListItem component={NavLink} to={path} key={path} sx={navStyles}>
-              {title.toUpperCase()}
-            </ListItem>
-          ))}
-            </List>
-          </Menu>
+          />
         </Box>
-      </Toolbar>
+      </Container>
     </AppBar>
   )
 }

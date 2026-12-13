@@ -1,6 +1,7 @@
-import { TableContainer, Paper, Table, TableHead, TableRow, TableCell, TableBody, Button } from "@mui/material";
+import { TableContainer, Paper, Table, TableHead, TableRow, TableCell, TableBody, Button, Stack, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import agent from "../../app/api/agent";
+import PageHeading from "../../app/components/PageHeading";
 import LoadingComponent from "../../app/layout/LoadingComponent";
 import { Order } from "../../app/models/order"
 import { currencyFormat } from "../../app/util/util";
@@ -29,7 +30,16 @@ export default function Orders()
     )
 
     return (
-    <TableContainer component={Paper}>
+    <Stack spacing={3}>
+    <PageHeading title="Your orders" subtitle="Keep track of your recent purchases." />
+    {orders?.length === 0 ? (
+      <Paper sx={{ p: { xs: 4, md: 6 }, textAlign: 'center' }}>
+        <Typography color="text.secondary">
+          You have not placed any orders yet.
+        </Typography>
+      </Paper>
+    ) : (
+    <TableContainer component={Paper} sx={{ overflowX: 'auto', border: 1, borderColor: 'divider' }}>
       <Table sx={{ minWidth: 650 }} aria-label="simple table">
         <TableHead>
           <TableRow>
@@ -62,5 +72,7 @@ export default function Orders()
         </TableBody>
       </Table>
     </TableContainer>
+    )}
+    </Stack>
     )
 }
