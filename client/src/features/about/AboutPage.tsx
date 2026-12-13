@@ -41,7 +41,7 @@ export default function AboutPage() {
           <Card>
             <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
               <Typography gutterBottom variant="h4" component="div">
-                Web Developer
+                Software Engineer
               </Typography>
               <Typography variant="body2" color="text.secondary" component="p">
                 Peg (this Pug on my lap) was the inspiration for this work, she
